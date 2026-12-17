@@ -1,0 +1,30 @@
+{
+  "name": "flux3-mcp-video-kit",
+  "version": "1.0.0",
+  "description": "Zero-dependency FLUX 3 20-second dialogue & sound shot-sheet validator, Streamable HTTP MCP client, server.json descriptor, Agent Skill, and interactive browser storyboard builder.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "flux3-shot": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./mcp": "./src/mcp-client.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "flux-3",
+    "ai-video",
+    "mcp",
+    "streamable-http",
+    "storyboard",
+    "agent-skill"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodeByJJ/flux3-mcp-video-kit.git"
+  },
+  "homepage": "https://codebyjj.github.io/flux3-mcp-video-kit/"
+}

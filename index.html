@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLUX 3 20-Second Dialogue Shot-Sheet &amp; MCP Builder | Open-Source Kit</title>
+  <meta name="description" content="Interactive 20-second dialogue and sound shot-sheet timeline builder and Streamable HTTP MCP JSON-RPC generator for FLUX 3 video workflows.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://codebyjj.github.io/flux3-mcp-video-kit/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FLUX 3 MCP Video Kit",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web, Node.js",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://codebyjj.github.io/flux3-mcp-video-kit/",
+    "codeRepository": "https://github.com/CodeByJJ/flux3-mcp-video-kit",
+    "description": "Zero-dependency 20-second audio-dialogue shot-sheet validator and Streamable HTTP MCP client for FLUX 3."
+  }
+  </script>
+  <style>
+    :root { --bg: #0c1218; --card: #131d27; --line: #253647; --fg: #edf5fc; --muted: #93acc2; --accent: #52d1b2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.35rem); margin: 0 0 12px; letter-spacing: -0.02em; }
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .lead { color: var(--muted); max-width: 72ch; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select { width: 100%; background: #0b1117; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.94rem; }
+    .bar { display: flex; gap: 6px; margin: 14px 0; height: 26px; }
+    .seg { border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: #071411; }
+    pre { background: #080d12; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 0.81rem; color: #d5f6ee; }
+    footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>FLUX 3 20-Second Dialogue Shot-Sheet &amp; MCP Builder</h1>
+    <p class="lead">
+      Structure timed camera beats, synchronized dialogue, and sound cues up to 20 seconds at 720p or 1080p before running
+      <a href="https://www.kavel.ai/video/flux-3">FLUX 3</a> online without a local GPU.
+      Kavel is a free AI video generator and AI image generator — 4K clips with sound, and images you can run without an account or a card.
+    </p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Clip Spec &amp; Beats</h2>
+        <label for="title">Scene Title</label>
+        <input id="title" value="Rainy Diner Counter">
+
+        <label for="res">Resolution</label>
+        <select id="res">
+          <option value="1080p">1080p Full HD</option>
+          <option value="720p">720p Fast Draft</option>
+        </select>
+
+        <label for="aspect">Aspect Ratio</label>
+        <select id="aspect">
+          <option value="16:9">16:9 Widescreen</option>
+          <option value="9:16">9:16 Vertical</option>
+          <option value="1:1">1:1 Square</option>
+          <option value="4:3">4:3 Classic</option>
+        </select>
+
+        <label for="dur">Total Clip Length (1–20s): <span id="durVal">15</span>s</label>
+        <input id="dur" type="range" min="6" max="20" step="1" value="15">
+
+        <label for="dlg1">Beat 2 Dialogue</label>
+        <input id="dlg1" value="Still awake at two?">
+
+        <label for="dlg2">Beat 3 Dialogue</label>
+        <input id="dlg2" value="Waiting on the last train.">
+      </section>
+
+      <section class="card">
+        <h2>2. Timeline Allocation &amp; MCP Payload</h2>
+        <div class="bar" id="timelineBar" aria-label="Three-beat timeline distribution"></div>
+        <p class="lead" style="font-size:0.88rem;margin:0 0 12px;">
+          Every generated shot sheet compiles into a single-pass prompt ready for
+          <a href="https://www.kavel.ai/video/flux-3">FLUX 3</a> plus a Streamable HTTP MCP JSON-RPC payload.
+        </p>
+        <pre id="jsonOut"></pre>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:20px;">
+      <h2>Hosted MCP &amp; Open-Source Links</h2>
+      <p>
+        Launch <a href="https://www.kavel.ai/video/flux-3">FLUX 3</a> in the browser or install the zero-dependency Node.js CLI, `server.json`, and Agent Skill from GitHub.
+      </p>
+      <ul>
+        <li>Homepage: <a href="https://www.kavel.ai/">https://www.kavel.ai/</a></li>
+        <li>Video generator hub: <a href="https://www.kavel.ai/video">https://www.kavel.ai/video</a></li>
+        <li>Hosted Streamable HTTP MCP endpoint: <a href="https://www.kavel.ai/api/mcp">https://www.kavel.ai/api/mcp</a></li>
+        <li>Machine-readable site index: <a href="https://www.kavel.ai/llms.txt">https://www.kavel.ai/llms.txt</a></li>
+        <li>Source code &amp; MCP client: <a href="https://github.com/CodeByJJ/flux3-mcp-video-kit">https://github.com/CodeByJJ/flux3-mcp-video-kit</a></li>
+        <li>Sublime knowledge library: <a href="https://sublime.app/kavel">https://sublime.app/kavel</a></li>
+        <li>Upstream forge profile: <a href="https://upstream.codes/kavelstudio">https://upstream.codes/kavelstudio</a></li>
+        <li>Mininote notespace: <a href="https://kavelstudio.mininote.ink/">https://kavelstudio.mininote.ink/</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      MIT Licensed open-source studio by CodeByJJ. Client-side timeline compiler with zero external network calls.
+    </footer>
+  </main>
+
+  <script>
+    const els = ['title', 'res', 'aspect', 'dur', 'dlg1', 'dlg2'].map((id) => document.getElementById(id));
+    function render() {
+      const [title, res, aspect, durEl, dlg1, dlg2] = els;
+      const d = Number(durEl.value);
+      document.getElementById('durVal').textContent = d;
+      const b1 = Math.round(d * 0.3);
+      const b2 = Math.round(d * 0.65);
+      const bar = document.getElementById('timelineBar');
+      bar.innerHTML = '';
+      [
+        { label: `0-${b1}s Intro`, pct: (b1 / d) * 100, bg: '#52d1b2' },
+        { label: `${b1}-${b2}s Beat 2`, pct: ((b2 - b1) / d) * 100, bg: '#73b3ff' },
+        { label: `${b2}-${d}s Beat 3`, pct: ((d - b2) / d) * 100, bg: '#f6bd60' }
+      ].forEach((s) => {
+        const div = document.createElement('div');
+        div.className = 'seg';
+        div.style.width = `${s.pct}%`;
+        div.style.background = s.bg;
+        div.textContent = s.label;
+        bar.appendChild(div);
+      });
+      const payload = {
+        model: 'FLUX 3',
+        title: title.value,
+        resolution: res.value,
+        aspectRatio: aspect.value,
+        durationSec: d,
+        prompt: `${title.value} (${res.value}, ${aspect.value}, ${d}s). [0s-${b1}s] slow dolly in: neon reflections across rain-streaked glass | SFX: steady rain. [${b1}s-${b2}s] medium close-up: ceramic mug slides across counter | Dialogue: "${dlg1.value}" | SFX: porcelain clink. [${b2}s-${d}s] over-the-shoulder: steam curls under pendant bulb | Dialogue: "${dlg2.value}" | SFX: distant rail rumble.`,
+        mcpRequest: {
+          endpoint: 'https://www.kavel.ai/api/mcp',
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'find_kavel_tool', arguments: { query: 'FLUX 3 video generator with sound' } }
+        }
+      };
+      document.getElementById('jsonOut').textContent = JSON.stringify(payload, null, 2);
+    }
+    els.forEach((el) => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>
